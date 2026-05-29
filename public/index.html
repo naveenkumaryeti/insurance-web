@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsureCo — Policy Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:     #6c47ff;
+      --purple-lt:  #ede9ff;
+      --purple-dk:  #4a2fc0;
+      --teal:       #0891b2;
+      --teal-lt:    #e0f2fe;
+      --green:      #059669;
+      --green-lt:   #d1fae5;
+      --amber:      #d97706;
+      --amber-lt:   #fef3c7;
+      --red:        #dc2626;
+      --red-lt:     #fee2e2;
+      --coral:      #f43f5e;
+      --coral-lt:   #ffe4e6;
+      --indigo:     #4f46e5;
+      --indigo-lt:  #eef2ff;
+      --bg:         #f8f7ff;
+      --surface:    #ffffff;
+      --border:     #e5e7eb;
+      --text:       #0f172a;
+      --text2:      #64748b;
+      --text3:      #94a3b8;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #6c47ff 0%, #4a2fc0 50%, #1e1b4b 100%);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: 30%;
+      width: 160px; height: 160px;
+      background: rgba(255,255,255,.05);
+      border-radius: 50%;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.15);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255,255,255,.25);
+    }
+    .brand-icon svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-name { color: #fff; font-size: 1.3rem; font-weight: 700; letter-spacing: -.3px; }
+    .brand-name span { opacity: .6; font-weight: 400; font-size: .9rem; margin-left: 6px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    #api-status {
+      font-size: .78rem; font-weight: 500;
+      padding: .3rem .85rem;
+      border-radius: 20px;
+      background: rgba(255,255,255,.12);
+      color: rgba(255,255,255,.85);
+      border: 1px solid rgba(255,255,255,.2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    #api-status .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #94a3b8;
+      transition: background .3s;
+    }
+    #api-status.ok .dot   { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    #api-status.fail .dot { background: #f87171; }
+    .refresh-btn {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      color: #fff;
+      padding: .3rem .85rem;
+      border-radius: 20px;
+      font-size: .78rem; font-weight: 500;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .refresh-btn:hover { background: rgba(255,255,255,.22); }
+
+    /* ── Hero strip ──────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #6c47ff 0%, #4a2fc0 50%, #1e1b4b 100%);
+      padding: 0 2rem 2.5rem;
+      position: relative;
+      z-index: 0;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .hero-title { color: #fff; font-size: 1.6rem; font-weight: 700; margin-bottom: .4rem; }
+    .hero-sub   { color: rgba(255,255,255,.65); font-size: .9rem; }
+
+    /* ── Stat cards ──────────────────────────────────────────── */
+    .stats-wrap { max-width: 1200px; margin: -1.5rem auto 0; padding: 0 2rem; position: relative; z-index: 10; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .stat-icon svg { width: 24px; height: 24px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .stat-icon.purple { background: var(--purple-lt); }
+    .stat-icon.purple svg { stroke: var(--purple); }
+    .stat-icon.green  { background: var(--green-lt);  }
+    .stat-icon.green  svg { stroke: var(--green); }
+    .stat-icon.amber  { background: var(--amber-lt);  }
+    .stat-icon.amber  svg { stroke: var(--amber); }
+    .stat-icon.red    { background: var(--red-lt);    }
+    .stat-icon.red    svg { stroke: var(--red); }
+    .stat-label { font-size: .78rem; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .6px; margin-bottom: .2rem; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--text); line-height: 1; }
+
+    /* ── Main content area ───────────────────────────────────── */
+    .main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem 3rem; }
+
+    /* ── Section header ──────────────────────────────────────── */
+    .section-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .section-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .section-sub   { font-size: .82rem; color: var(--text2); margin-top: 1px; }
+
+    /* ── Filter bar ──────────────────────────────────────────── */
+    .filter-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem;
+    }
+    .filter-btn {
+      padding: .4rem 1rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: .82rem; font-weight: 500; color: var(--text2);
+      cursor: pointer; transition: all .15s;
+    }
+    .filter-btn:hover { border-color: var(--purple); color: var(--purple); }
+    .filter-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    /* ── Table card ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,.05);
+    }
+
+    /* ── Table ───────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    thead th {
+      padding: .9rem 1.5rem;
+      text-align: left;
+      font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .6px;
+      color: var(--text2);
+      background: #fafafa;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background .1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf7ff; }
+    tbody td { padding: 1rem 1.5rem; vertical-align: middle; }
+
+    .policy-no { font-family: 'Courier New', monospace; font-size: .8rem; font-weight: 600; color: var(--purple); background: var(--purple-lt); padding: .2rem .55rem; border-radius: 6px; }
+    .holder { font-weight: 600; color: var(--text); }
+
+    /* ── Type badges ─────────────────────────────────────────── */
+    .type-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: .25rem .7rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600;
+    }
+    .type-badge svg { width: 13px; height: 13px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .type-badge.health  { background: var(--teal-lt);   color: var(--teal);   }
+    .type-badge.health  svg { stroke: var(--teal); }
+    .type-badge.vehicle { background: var(--indigo-lt); color: var(--indigo); }
+    .type-badge.vehicle svg { stroke: var(--indigo); }
+    .type-badge.life    { background: var(--coral-lt);  color: var(--coral);  }
+    .type-badge.life    svg { stroke: var(--coral); }
+
+    /* ── Status badges ───────────────────────────────────────── */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: .25rem .7rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .status-badge.active  { background: var(--green-lt); color: #065f46; }
+    .status-badge.active  .status-dot { background: var(--green); }
+    .status-badge.expired { background: var(--red-lt);   color: #991b1b; }
+    .status-badge.expired .status-dot { background: var(--red); }
+    .status-badge.pending { background: var(--amber-lt); color: #92400e; }
+    .status-badge.pending .status-dot { background: var(--amber); }
+
+    .premium { font-weight: 700; color: var(--text); font-size: .9rem; }
+    .premium span { font-size: .75rem; color: var(--text2); font-weight: 400; }
+
+    .date-cell { color: var(--text2); font-size: .82rem; }
+
+    /* ── Empty / loading states ──────────────────────────────── */
+    .state-row td {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text2);
+    }
+    .state-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--purple-lt);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .state-icon svg { width: 26px; height: 26px; fill: none; stroke: var(--purple); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .state-title { font-weight: 600; color: var(--text); margin-bottom: .35rem; font-size: .95rem; }
+    .state-sub   { font-size: .82rem; color: var(--text2); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-ring {
+      width: 32px; height: 32px;
+      border: 3px solid var(--purple-lt);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      color: var(--text3);
+      font-size: .78rem;
+      padding: 1.5rem 2rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--purple); }
+
+    /* ── Scrollbar ───────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 17l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">InsureCo <span>Policy Portal</span></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="api-status">
+        <span class="dot"></span>
+        <span id="api-status-text">Connecting…</span>
+      </div>
+      <button class="refresh-btn" onclick="loadPolicies()">↻ Refresh</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Hero ───────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-title">Policy Dashboard</div>
+    <div class="hero-sub">Manage and monitor all insurance policies in real time</div>
+  </div>
+</div>
+
+<!-- ── Stat cards ─────────────────────────────────────────────── -->
+<div class="stats-wrap">
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Total Policies</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Active</div>
+        <div class="stat-value" id="stat-active">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="stat-pending">—</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Expired</div>
+        <div class="stat-value" id="stat-expired">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ───────────────────────────────────────────────────── -->
+<main class="main">
+  <div class="section-hdr">
+    <div>
+      <div class="section-title">All Policies</div>
+      <div class="section-sub" id="policy-count-sub">Loading policies…</div>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+    <button class="filter-btn" onclick="setFilter('pending',this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('expired',this)">Expired</button>
+    <button class="filter-btn" onclick="setFilter('health',this)">Health</button>
+    <button class="filter-btn" onclick="setFilter('vehicle',this)">Vehicle</button>
+    <button class="filter-btn" onclick="setFilter('life',this)">Life</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Policy No</th>
+            <th>Holder</th>
+            <th>Type</th>
+            <th>Premium</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody id="policies-body">
+          <tr class="state-row">
+            <td colspan="6">
+              <div class="spinner-ring"></div>
+              <div class="state-title">Loading policies</div>
+              <div class="state-sub">Connecting to insurance-api…</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────────── -->
+<footer>
+  <strong>InsureCo</strong> Policy Portal &nbsp;·&nbsp; API: <code id="api-url-label"></code>
+</footer>
+
+<script>
+  const API_BASE = window.API_BASE_URL || 'http://localhost:3000';
+  document.getElementById('api-url-label').textContent = API_BASE;
+
+  let allPolicies = [];
+  let activeFilter = 'all';
+
+  const typeIcons = {
+    health: `<svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+    vehicle:`<svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+    life:   `<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`
+  };
+
+  async function checkHealth() {
+    const el = document.getElementById('api-status');
+    const txt = document.getElementById('api-status-text');
+    try {
+      const res = await fetch(`${API_BASE}/health`);
+      const d   = await res.json();
+      if (d.status === 'healthy') {
+        txt.textContent = 'API Connected';
+        el.className = 'ok';
+      } else {
+        txt.textContent = 'API Degraded';
+        el.className = 'fail';
+      }
+    } catch {
+      txt.textContent = 'API Offline';
+      el.className = 'fail';
+    }
+  }
+
+  function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('policies-body');
+    let rows = allPolicies;
+
+    if (activeFilter === 'active' || activeFilter === 'pending' || activeFilter === 'expired') {
+      rows = allPolicies.filter(p => p.status === activeFilter);
+    } else if (activeFilter === 'health' || activeFilter === 'vehicle' || activeFilter === 'life') {
+      rows = allPolicies.filter(p => p.type === activeFilter);
+    }
+
+    document.getElementById('policy-count-sub').textContent =
+      `Showing ${rows.length} of ${allPolicies.length} policies`;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr class="state-row"><td colspan="6">
+        <div class="state-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <div class="state-title">No policies found</div>
+        <div class="state-sub">Try a different filter</div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(p => {
+      const premium = parseFloat(p.premium).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      const date    = new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      return `<tr>
+        <td><span class="policy-no">${p.policy_no}</span></td>
+        <td><span class="holder">${p.holder_name}</span></td>
+        <td>
+          <span class="type-badge ${p.type}">
+            ${typeIcons[p.type] || ''}
+            ${p.type.charAt(0).toUpperCase() + p.type.slice(1)}
+          </span>
+        </td>
+        <td><span class="premium">₹${premium}</span></td>
+        <td>
+          <span class="status-badge ${p.status}">
+            <span class="status-dot"></span>
+            ${p.status.charAt(0).toUpperCase() + p.status.slice(1)}
+          </span>
+        </td>
+        <td><span class="date-cell">${date}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadPolicies() {
+    const tbody = document.getElementById('policies-body');
+    tbody.innerHTML = `<tr class="state-row"><td colspan="6">
+      <div class="spinner-ring"></div>
+      <div class="state-title">Loading policies</div>
+      <div class="state-sub">Fetching from insurance-api…</div>
+    </td></tr>`;
+
+    try {
+      const res  = await fetch(`${API_BASE}/api/policies`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { data } = await res.json();
+
+      allPolicies = data;
+      document.getElementById('stat-total').textContent   = data.length;
+      document.getElementById('stat-active').textContent  = data.filter(p => p.status === 'active').length;
+      document.getElementById('stat-pending').textContent = data.filter(p => p.status === 'pending').length;
+      document.getElementById('stat-expired').textContent = data.filter(p => p.status === 'expired').length;
+
+      renderTable();
+    } catch (err) {
+      allPolicies = [];
+      document.getElementById('policy-count-sub').textContent = 'Failed to load';
+      tbody.innerHTML = `<tr class="state-row"><td colspan="6">
+        <div class="state-icon" style="background:#fee2e2;">
+          <svg viewBox="0 0 24 24" style="stroke:#dc2626;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="state-title">Could not load policies</div>
+        <div class="state-sub">${err.message} — is insurance-api running on <code>${API_BASE}</code>?</div>
+      </td></tr>`;
+    }
+  }
+
+  checkHealth();
+  loadPolicies();
+  setInterval(checkHealth, 30_000);
+</script>
+
+</body>
+</html>

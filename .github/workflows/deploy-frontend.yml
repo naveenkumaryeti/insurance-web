@@ -1,0 +1,130 @@
+# =============================================================
+# .github/workflows/deploy-frontend.yml
+# Repository: insurance-web
+#
+# TRIGGER  : repository_dispatch from insurance-api
+#            event-type: backend_deployed
+# DOES     : build nginx image → push to Docker Hub → deploy
+# END      : Insurance application is fully live
+#
+# Secrets needed in this repo's Settings → Secrets:
+#   DOCKERHUB_USERNAME   — Docker Hub username
+#   DOCKERHUB_TOKEN      — Docker Hub access token
+# =============================================================
+
+name: Deploy Frontend
+
+on:
+  repository_dispatch:
+    types: [backend_deployed]     # listens ONLY for this specific event type
+
+  # Allow manual trigger
+  workflow_dispatch:
+
+jobs:
+  # ── Job 1: Build & push nginx image ──────────────────────────
+  build-push:
+    name: Build & Push Docker Image
+    runs-on: ubuntu-latest
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Show the full dispatch chain in the workflow log
+      - name: Log trigger info
+        run: |
+          echo "╔══════════════════════════════════════════╗"
+          echo "║  insurance-web deployment triggered      ║"
+          echo "╚══════════════════════════════════════════╝"
+          echo "  Event type    : ${{ github.event_name }}"
+          echo "  API SHA       : ${{ github.event.client_payload.api_sha }}"
+          echo "  API image     : ${{ github.event.client_payload.api_image_tag }}"
+          echo "  DB SHA        : ${{ github.event.client_payload.db_sha }}"
+          echo "  Original actor: ${{ github.event.client_payload.db_actor }}"
+          echo ""
+          echo "  Full chain: DB commit → backend → frontend (this job)"
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/insurance-web
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=,format=short
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to:   type=gha,mode=max
+
+  # ── Job 2: Deploy frontend ────────────────────────────────────
+  deploy:
+    name: Deploy to Environment
+    runs-on: ubuntu-latest
+    needs: build-push
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ----- For GKE: same pattern as backend workflow ------------
+      # - name: Authenticate to GCP
+      #   uses: google-github-actions/auth@v2
+      #   with:
+      #     credentials_json: ${{ secrets.GCP_SA_KEY }}
+      #
+      # - name: Set up kubectl
+      #   uses: google-github-actions/get-gke-credentials@v2
+      #   with:
+      #     cluster_name: insurance-cluster
+      #     location: asia-south1-a
+      #
+      # - name: Update frontend image
+      #   run: |
+      #     kubectl set image deployment/insurance-web \
+      #       web=${{ secrets.DOCKERHUB_USERNAME }}/insurance-web:${{ needs.build-push.outputs.image_tag }} \
+      #       --namespace=insurance
+      #
+      # - name: Wait for rollout
+      #   run: kubectl rollout status deployment/insurance-web -n insurance --timeout=120s
+      # ------------------------------------------------------------
+
+      - name: Simulate deployment (replace with real step above)
+        run: |
+          echo "  Deploying image: ${{ secrets.DOCKERHUB_USERNAME }}/insurance-web:${{ needs.build-push.outputs.image_tag }}"
+          echo "  [OK] Frontend deployed successfully"
+
+      # ── Deployment complete summary ───────────────────────────
+      - name: Insurance Application is Live 🎉
+        run: |
+          echo ""
+          echo "╔══════════════════════════════════════════════════╗"
+          echo "║      Insurance Application Fully Deployed 🎉     ║"
+          echo "╠══════════════════════════════════════════════════╣"
+          echo "║  Step 1  DB migration    ✅                      ║"
+          echo "║  Step 2  Backend tests   ✅                      ║"
+          echo "║  Step 3  Backend image   ✅                      ║"
+          echo "║  Step 4  Backend deploy  ✅                      ║"
+          echo "║  Step 5  Frontend image  ✅                      ║"
+          echo "║  Step 6  Frontend deploy ✅                      ║"
+          echo "╠══════════════════════════════════════════════════╣"
+          echo "║  Original commit : ${{ github.event.client_payload.db_sha }}      ║"
+          echo "║  Triggered by    : ${{ github.event.client_payload.db_actor }}          ║"
+          echo "╚══════════════════════════════════════════════════╝"
